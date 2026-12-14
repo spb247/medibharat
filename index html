@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediBharat™ - Verified Hospital & Clinic Portal</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial,sans-serif}
+body{margin:0;background:#f1f5f9;color:#111}
+header{background:#0f766e;color:#fff;padding:14px 16px;position:sticky;top:0;z-index:10;display:flex;justify-content:space-between;align-items:center}
+header h1{margin:0;font-size:21px}
+header p{margin:2px 0 0;opacity:.9;font-size:12px}
+.top-btn{background:#fff;color:#0f766e;border:0;padding:8px 12px;border-radius:8px;font-weight:700;cursor:pointer;font-size:13px}
+.wrap{max-width:760px;margin:0 auto;padding:14px}
+.card{background:#fff;border-radius:14px;padding:16px;margin-bottom:14px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.ad-box{background:#fffbeb;border:1px dashed #d97706;color:#92400e;border-radius:12px;padding:12px;text-align:center;font-size:13px;margin-bottom:14px}
+h2{margin:0 0 10px;font-size:18px}
+label{font-size:13px;color:#334155;display:block;margin-top:10px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:10px;margin-top:5px;font-size:15px;background:#fff}
+textarea{min-height:64px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.btn{width:100%;padding:11px;border:0;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;margin-top:10px}
+.btn-sm{width:auto;padding:7px 12px;font-size:13px;margin-top:6px;margin-right:6px}
+.btn-green{background:#0f766e;color:#fff}
+.btn-dark{background:#111827;color:#fff}
+.btn-red{background:#fee2e2;color:#991b1b}
+.small{font-size:12.5px;color:#475569;line-height:1.5}
+.ok{color:#047857;font-weight:700}
+.err{color:#b91c1c;font-weight:700}
+.patient{border:1px solid #e2e8f0;border-radius:12px;padding:12px;margin-top:10px}
+.pill{display:inline-block;padding:3px 8px;border-radius:20px;font-size:12px;margin-top:6px;margin-right:6px}
+.pill-ok{background:#ecfdf5;color:#065f46}
+.pill-wait{background:#fef3c7;color:#92400e}
+.comment-box{background:#f8fafc;border-radius:10px;padding:10px;margin-top:10px}
+.hidden{display:none}
+@media(max-width:600px){.row{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div>
+    <h1>MediBharat™</h1>
+    <p>Verified Portal • Admin Checked • Safe Cloud Data</p>
+  </div>
+  <button class="top-btn" id="toggleLoginBtn" onclick="toggleAdminBox()">Admin Login</button>
+</header>
+
+<div class="wrap">
+  <!-- Top Ad Space -->
+  <div class="ad-box" id="topAd">
+    <strong>Ad Space / Vigyaapan:</strong> Yahan banner ya ad code lagaya ja sakta hai.
+  </div>
+
+  <!-- Admin Login Box (Toggleable) -->
+  <div class="card hidden" id="loginCard">
+    <h2>Doctor / Admin Login</h2>
+    <p class="small">Apni Supabase Email aur Password se login karein taaki pending entries aur comments verify kar sakein.</p>
+    <label>Email</label><input id="email" type="email" placeholder="aapki email">
+    <label>Password</label><input id="pass" type="password" placeholder="password">
+    <button class="btn btn-dark" onclick="doLogin()">Login Karo</button>
+    <p id="loginMsg" class="small"></p>
+  </div>
+
+  <!-- Admin Status Banner (Only visible when logged in) -->
+  <div class="card hidden" id="adminBar">
+    <h2>Admin Mode Active (<span id="docName"></span>)</h2>
+    <p class="small"><span class="ok">Aapko abhi Pending aur Approved dono records dikh rahe hain.</span> Verify dabate hi data public ko dikhne lagega.</p>
+    <button class="btn btn-red" onclick="doLogout()">Logout</button>
+  </div>
+
+  <!-- Entry Form (Anyone can submit, goes to Pending) -->
+  <div class="card">
+    <h2>Nayi OPD / Hospital Entry Bhejein</h2>
+    <p class="small">Aapki bheji gayi jaankari pehle Admin ke paas jayegi. Verify hone ke baad hi website par dikhegi.</p>
+    <div class="row">
+      <div><label>Patient / Hospital Naam *</label><input id="f_name"></div>
+      <div><label>Umar (Age)</label><input id="f_age" type="number"></div>
+    </div>
+    <div class="row">
+      <div><label>Gender</label><select id="f_gender"><option>Purush</option><option>Mahila</option><option>Bacha</option></select></div>
+      <div><label>Mobile</label><input id="f_mobile"></div>
+    </div>
+    <label>Gaon / Address</label><input id="f_gaon">
+    <label>Shikayat / Details</label><textarea id="f_shikayat"></textarea>
+    <div class="row">
+      <div><label>BP</label><input id="f_bp" placeholder="120/80"></div>
+      <div><label>Sugar</label><input id="f_sugar"></div>
+    </div>
+    <label>Temp / Bukhar</label><input id="f_temp">
+    <label>Diagnosis</label><input id="f_diag">
+    <label>Dawa</label><textarea id="f_med"></textarea>
+    <label>Test / Jaanch</label><input id="f_test">
+    <div class="row">
+      <div><label>Follow-up Date</label><input id="f_follow" type="date"></div>
+      <div><label>Bill / Fees (Rs)</label><input id="f_bill" type="number"></div>
+    </div>
+    <button class="btn btn-green" onclick="savePatient()">Submit Karo (Admin Verification Ke Liye)</button>
+    <p id="saveMsg" class="small"></p>
+  </div>
+
+  <!-- Records List -->
+  <div class="card">
+    <h2 id="listTitle">Verified Records (Maanya Jaankari)</h2>
+    <div class="row">
+      <input id="search" placeholder="Naam / Mobile / Gaon se khojo..." oninput="renderAll()">
+      <select id="filterStatus" class="hidden" onchange="renderAll()">
+        <option value="all">Sabhi (Pending + Approved)</option>
+        <option value="pending">Sirf Pending (Verify Karne Ke Liye)</option>
+        <option value="approved">Sirf Approved</option>
+      </select>
+    </div>
+    <div id="list"></div>
+    <button class="btn btn-dark" onclick="loadAll()">Refresh Karo</button>
+  </div>
+
+  <!-- Bottom Ad Space -->
+  <div class="ad-box" id="bottomAd">
+    <strong>Ad Space / Vigyaapan:</strong> Footer banner / promotional slot.
+  </div>
+</div>
+
+<script>
+const SUPA_URL = "https://gjijsprfdrskcxaiftpm.supabase.co";
+const SUPA_KEY = "sb_publishable_aL4zKqlEoak14UeFlF71uA_YTyspCa9";
+let TOKEN = sessionStorage.getItem('medibharat_token') || '';
+let USER_EMAIL = sessionStorage.getItem('medibharat_email') || '';
+let PATIENTS = [];
+let COMMENTS = [];
+
+const el = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+function authHeaders(extra = {}) {
+  const h = { 'apikey': SUPA_KEY, ...extra };
+  if (TOKEN) h['Authorization'] = 'Bearer ' + TOKEN;
+  return h;
+}
+
+if (TOKEN) setupAdminUI();
+loadAll();
+
+function toggleAdminBox() {
+  el('loginCard').classList.toggle('hidden');
+}
+
+async function doLogin() {
+  const email = el('email').value.trim(), password = el('pass').value;
+  el('loginMsg').textContent = 'Login ho raha hai...';
+  try {
+    const r = await fetch(SUPA_URL + '/auth/v1/token?grant_type=password', {
+      method: 'POST',
+      headers: { 'apikey': SUPA_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email, password })
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(j.msg || j.message || 'Email ya Password galat hai');
+    TOKEN = j.access_token;
+    USER_EMAIL = email;
+    sessionStorage.setItem('medibharat_token', TOKEN);
+    sessionStorage.setItem('medibharat_email', email);
+    setupAdminUI();
+    loadAll();
+  } catch (e) {
+    el('loginMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+  }
+}
+
+function setupAdminUI() {
+  el('loginCard').classList.add('hidden');
+  el('toggleLoginBtn').classList.add('hidden');
+  el('adminBar').classList.remove('hidden');
+  el('filterStatus').classList.remove('hidden');
+  el('docName').textContent = USER_EMAIL || 'Admin';
+  el('listTitle').textContent = 'Admin Panel: Sabhi Records Verify Karein';
+}
+
+function doLogout() {
+  sessionStorage.clear();
+  location.reload();
+}
+
+async function savePatient() {
+  const name = el('f_name').value.trim();
+  if (!name) { el('saveMsg').innerHTML = '<span class="err">Naam likhna zaroori hai.</span>'; return; }
+  const body = {
+    doctor_email: USER_EMAIL || 'public_submission',
+    name,
+    age: el('f_age').value ? parseInt(el('f_age').value, 10) : null,
+    gender: el('f_gender').value,
+    mobile: el('f_mobile').value.trim(),
+    gaon: el('f_gaon').value.trim(),
+    shikayat: el('f_shikayat').value.trim(),
+    bp: el('f_bp').value.trim(),
+    sugar: el('f_sugar').value.trim(),
+    temp: el('f_temp').value.trim(),
+    diagnosis: el('f_diag').value.trim(),
+    medicine: el('f_med').value.trim(),
+    test: el('f_test').value.trim(),
+    followup: el('f_follow').value || null,
+    bill: el('f_bill').value ? parseFloat(el('f_bill').value) : null,
+    status: 'pending'
+  };
+  el('saveMsg').textContent = 'Server par bheja ja raha hai...';
+  try {
+    const r = await fetch(SUPA_URL + '/rest/v1/patients', {
+      method: 'POST',
+      headers: authHeaders({ 'Content-Type': 'application/json' }),
+      body: JSON.stringify(body)
+    });
+    if (!r.ok) throw new Error('Save nahi hua — Pehle Step 1 wala SQL Supabase mein Run karein.');
+    el('saveMsg').innerHTML = '<span class="ok">Submit ho gaya! Admin ke verify karne ke baad website par dikhega.</span>';
+    ['f_name','f_age','f_mobile','f_gaon','f_shikayat','f_bp','f_sugar','f_temp','f_diag','f_med','f_test','f_follow','f_bill'].forEach(id => el(id).value = '');
+    if (TOKEN) loadAll();
+  } catch (e) {
+    el('saveMsg').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+  }
+}
+
+async function loadAll() {
+  try {
+    const [pRes, cRes] = await Promise.all([
+      fetch(SUPA_URL + '/rest/v1/patients?select=*&order=created_at.desc&limit=200', { headers: authHeaders() }),
+      fetch(SUPA_URL + '/rest/v1/comments?select=*&order=created_at.desc&limit=500', { headers: authHeaders() })
+    ]);
+    if (!pRes.ok) throw new Error('Data load nahi ho paya — Step 1 SQL check karein.');
+    PATIENTS = await pRes.json();
+    COMMENTS = cRes.ok ? await cRes.json() : [];
+    renderAll();
+  } catch (e) {
+    el('list').innerHTML = '<span class="err">' + esc(e.message) + '</span>';
+  }
+}
+
+async function setPatientStatus(id, status) {
+  await fetch(SUPA_URL + '/rest/v1/patients?id=eq.' + encodeURIComponent(id), {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ status })
+  });
+  loadAll();
+}
+
+async function deletePatient(id) {
+  await fetch(SUPA_URL + '/rest/v1/patients?id=eq.' + encodeURIComponent(id), {
+    method: 'DELETE',
+    headers: authHeaders()
+  });
+  loadAll();
+}
+
+async function addComment(patientId) {
+  const author = el('c_author_' + patientId).value.trim();
+  const text = el('c_text_' + patientId).value.trim();
+  if (!author || !text) return;
+  const r = await fetch(SUPA_URL + '/rest/v1/comments', {
+    method: 'POST',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ patient_id: patientId, author_name: author, comment_text: text, is_approved: false })
+  });
+  if (r.ok) {
+    alert('Comment bhej diya gaya hai. Admin approval ke baad dikhega.');
+    el('c_author_' + patientId).value = '';
+    el('c_text_' + patientId).value = '';
+    if (TOKEN) loadAll();
+  }
+}
+
+async function approveComment(commentId) {
+  await fetch(SUPA_URL + '/rest/v1/comments?id=eq.' + encodeURIComponent(commentId), {
+    method: 'PATCH',
+    headers: authHeaders({ 'Content-Type': 'application/json' }),
+    body: JSON.stringify({ is_approved: true })
+  });
+  loadAll();
+}
+
+function renderAll() {
+  const q = (el('search').value || '').toLowerCase();
+  const st = TOKEN ? el('filterStatus').value : 'approved';
+  const filtered = PATIENTS.filter(p => {
+    const matchText = (p.name + ' ' + (p.mobile || '') + ' ' + (p.gaon || '')).toLowerCase().includes(q);
+    const matchStatus = st === 'all' ? true : (p.status || 'pending') === st;
+    return matchText && matchStatus;
+  });
+
+  if (!filtered.length) {
+    el('list').innerHTML = '<p class="small">Abhi koi verified record nahi hai.</p>';
+    return;
+  }
+
+  el('list').innerHTML = filtered.map(p => {
+    const status = p.status || 'pending';
+    const pComments = COMMENTS.filter(c => c.patient_id === p.id);
+    const commentsHtml = pComments.map(c => `
+      <div class="small">
+        <strong>${esc(c.author_name)}:</strong> ${esc(c.comment_text)}
+        ${TOKEN
+          ? (c.is_approved
+              ? '<span class="pill pill-ok">Approved</span>'
+              : `<span class="pill pill-wait">Pending</span> <button class="btn btn-sm btn-green" onclick="approveComment(${c.id})">Approve Comment</button>`)
+          : ''
+        }
+      </div>
+    `).join('');
+
+    return `
+      <div class="patient">
+        <strong>${esc(p.name)}</strong> • ${esc(p.age ?? '-')} saal • ${esc(p.gender ?? '')}
+        ${TOKEN ? `<span class="pill ${status === 'approved' ? 'pill-ok' : 'pill-wait'}">${esc(status.toUpperCase())}</span>` : '<span class="pill pill-ok">VERIFIED</span>'}
+        <div class="small">Mobile: ${esc(p.mobile || '-')} | Gaon: ${esc(p.gaon || '-')}</div>
+        <div class="small"><strong>Shikayat:</strong> ${esc(p.shikayat || '-')} | <strong>Diagnosis:</strong> ${esc(p.diagnosis || '-')}</div>
+        <div class="small"><strong>Dawa:</strong> ${esc(p.medicine || '-')} | <strong>Test:</strong> ${esc(p.test || '-')}</div>
+        ${TOKEN ? `
+          <div>
+            ${status !== 'approved' ? `<button class="btn btn-sm btn-green" onclick="setPatientStatus(${p.id}, 'approved')">Verify / Approve</button>` : ''}
+            <button class="btn btn-sm btn-red" onclick="deletePatient(${p.id})">Delete</button>
+          </div>
+        ` : ''}
+        <div class="comment-box">
+          <div class="small"><strong>Comments</strong></div>
+          ${commentsHtml || '<div class="small">Abhi koi comment nahi hai.</div>'}
+          <input id="c_author_${p.id}" placeholder="Aapka naam">
+          <input id="c_text_${p.id}" placeholder="Comment likhein (Admin approval ke baad dikhega)">
+          <button class="btn btn-sm btn-dark" onclick="addComment(${p.id})">Comment Bhejein</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+</script>
+</body>
+</html>
